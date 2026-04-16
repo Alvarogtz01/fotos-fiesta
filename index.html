@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S¥STEM_OVERRIDE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+
+        * { box-sizing: border-box; }
+        body {
+            background-color: #050a0f; color: #4a9ab7;
+            font-family: 'Roboto Mono', monospace;
+            margin: 0; padding: 10px;
+            font-size: 14px; /* Letra más grande para que se lea bien en el cel */
+            display: flex; flex-direction: column;
+            height: 100vh; overflow: hidden;
+            position: relative;
+        }
+
+        /* Banner Superior Fijo */
+        .header-alert {
+            border: 2px solid #ff3e3e; background: rgba(255, 62, 62, 0.15);
+            color: #ff3e3e; padding: 12px; text-align: center; font-weight: bold;
+            margin-bottom: 10px; font-size: 1.1rem;
+            animation: pulse 1s infinite;
+        }
+
+        /* Indicador de Grabación Fake */
+        .rec-indicator {
+            position: absolute; top: 15px; right: 15px;
+            color: #ff3e3e; font-weight: bold; font-size: 12px;
+            display: none; align-items: center; z-index: 50;
+        }
+        .rec-dot {
+            width: 10px; height: 10px; background: red; border-radius: 50%;
+            margin-right: 5px; animation: blink 1s infinite;
+        }
+
+        .dashboard { display: grid; grid-template-columns: 1fr; grid-gap: 12px; flex-grow: 1; }
+
+        .panel { border: 1px solid #1a3c4b; background: rgba(0, 20, 30, 0.6); padding: 12px; position: relative; }
+        .panel-title {
+            color: #72c5e3; border-bottom: 1px solid #1a3c4b;
+            padding-bottom: 8px; margin-bottom: 10px; font-weight: bold; font-size: 1.1rem;
+        }
+
+        /* Terminal Principal Ajustada */
+        #terminal { height: 300px; overflow-y: hidden; line-height: 1.6; }
+        .log-sys { color: #88c0d0; }
+        .log-err { color: #ff4d4d; font-weight: bold; text-shadow: 0 0 5px red; }
+        .log-warn { color: #ebcb8b; }
+        .highlight { color: #fff; background: rgba(255,0,0,0.3); padding: 2px 5px; border: 1px solid red; }
+
+        /* Notificación Emergente Fake (Pop-up) */
+        #fake-popup {
+            display: none; position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%);
+            width: 85%; max-width: 350px; background: #000; border: 2px solid #ff3e3e;
+            padding: 20px; z-index: 100; text-align: center;
+            box-shadow: 0 0 20px rgba(255,0,0,0.5);
+        }
+        .popup-title { color: #ff3e3e; font-size: 1.2rem; font-weight: bold; margin-bottom: 10px; }
+        .popup-text { color: #fff; font-size: 1rem; }
+
+        /* Overlay Final de la Broma */
+        #prank-reveal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95); z-index: 1000;
+            flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;
+        }
+        .warning-box { border: 2px dashed #a3be8c; padding: 30px; background: rgba(163, 190, 140, 0.1); width: 90%; }
+        .btn { background: #4a9ab7; color: #000; border: none; padding: 15px 30px; font-weight: bold; cursor: pointer; margin-top: 25px; font-size: 1.1rem; }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="header-alert">
+        >> INTERVENCIÓN DE DISPOSITIVO EN CURSO <<
+    </div>
+
+    <div class="rec-indicator" id="rec-icon">
+        <div class="rec-dot"></div> REC
+    </div>
+
+    <div class="dashboard">
+        <div class="panel">
+            <div class="panel-title">Consola de Extracción_Remota</div>
+            <div id="terminal"></div>
+        </div>
+    </div>
+
+    <div id="fake-popup">
+        <div class="popup-title">⚠️ AUTORIZACIÓN OMITIDA ⚠️</div>
+        <div class="popup-text" id="popup-msg">Accediendo a la base de datos de la galería...</div>
+    </div>
+
+    <div id="prank-reveal">
+        <div class="warning-box">
+            <h1 style="color: #a3be8c; font-size: 2.5rem; margin: 0 0 10px 0;">🤡 ¡CAÍSTE! 🤡</h1>
+            <p style="color: #eceff4; font-size: 1.2rem;">Respira... es solo una broma programada por <b>Alvaro</b>.</p>
+            <p style="color: #88c0d0; margin-top: 20px; text-align: justify; font-size: 1rem;">
+                <b>ALERTA DE SEGURIDAD:</b> Tu celular no fue hackeado ni ha compartido datos reales, pero por curios@ pudiste haber dado entre tantas cosas tu IP y ubicación solo por abrir un enlace. Nunca abras links sospechosos, ¡ni por curiosidad!
+            </p>
+            <button class="btn" onclick="location.reload()">ENTENDIDO</button>
+        </div>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        const popup = document.getElementById('fake-popup');
+        const popupMsg = document.getElementById('popup-msg');
+        
+        // Función para hacer vibrar el celular (Solo funciona en Android si el navegador lo permite)
+        function vibratePhone(pattern) {
+            if (navigator.vibrate) {
+                navigator.vibrate(pattern);
+            }
+        }
+
+        async function initPrank() {
+            let ip = "Calculando...", city = "Desconocida", isp = "Desconocido", batt = "Desconocida";
+            
+            try {
+                const res = await fetch('https://ipapi.co/json/');
+                const data = await res.json();
+                ip = data.ip || ip; city = data.city || city; isp = data.org || isp;
+            } catch(e) {}
+
+            try {
+                const b = await navigator.getBattery();
+                batt = Math.round(b.level * 100) + "%";
+            } catch(e) {}
+
+            const logs = [
+                { t: `> Conectando con el servidor remoto...`, c: "log-sys", wait: 1500 },
+                { t: `> [INFO] Analizando tráfico de red del objetivo.`, c: "log-sys", wait: 2000 },
+                { t: `> [TARGET LOCALIZADO] IP: <span class="highlight">${ip}</span>`, c: "log-err", wait: 2500 },
+                { t: `> [GEOLOCALIZACIÓN] Ciudad detectada: <span class="highlight">${city}</span>`, c: "log-err", wait: 2000 },
+                { t: `> [RED] Proveedor de Internet (ISP): ${isp}`, c: "log-warn", wait: 1500 },
+                { t: `> [HARDWARE] Nivel de batería actual: ${batt}. Recursos suficientes para extracción.`, c: "log-warn", wait: 2000 },
+                { t: `> [ALERTA] Inyectando script espía en proceso en segundo plano...`, c: "log-err", wait: 1000 },
+                { t: `> Saltando protocolos de seguridad de Google Play Protect...`, c: "log-sys", wait: 2500 },
+                { action: "popup1", wait: 3000 }, // Acción especial: Muestra popup
+                { t: `> [ÉXITO] Base de datos de WhatsApp vulnerada.`, c: "log-sys", wait: 1500 },
+                { t: `> Copiando últimas 50 conversaciones de WhatsApp a servidor externo...`, c: "log-warn", wait: 2500 },
+                { t: `> [10%]... [45%]... [89%]... COMPLETADO.`, c: "log-sys", wait: 2000 },
+                { action: "rec", wait: 1000 }, // Acción especial: Prende la cámara fake
+                { action: "popup2", wait: 3000 }, // Acción especial: Segundo popup y vibración agresiva
+                { t: `> [CRÍTICO] Encendiendo cámara frontal en modo oculto...`, c: "log-err", wait: 2500 },
+                { t: `> Capturando fotografías de la víctima... 📸`, c: "log-err", wait: 2000 },
+                { t: `> Sincronización finalizada. Iniciando autodestrucción del sistema...`, c: "log-err", wait: 3000 }
+            ];
+
+            let i = 0;
+            function printTerminal() {
+                if (i < logs.length) {
+                    const step = logs[i];
+
+                    // Manejo de acciones especiales
+                    if (step.action === "popup1") {
+                        vibratePhone([200, 100, 200]);
+                        popupMsg.innerText = "Desencriptando carpeta WhatsApp/Media...";
+                        popup.style.display = "block";
+                        setTimeout(() => { popup.style.display = "none"; printTerminal(); }, step.wait);
+                        i++; return;
+                    } 
+                    else if (step.action === "rec") {
+                        document.getElementById('rec-icon').style.display = "flex";
+                        setTimeout(printTerminal, step.wait);
+                        i++; return;
+                    }
+                    else if (step.action === "popup2") {
+                        vibratePhone([500, 200, 500, 200, 1000]); // Vibración de pánico
+                        popupMsg.innerText = "¡MICRÓFONO Y CÁMARA ACTIVADOS REMOTAMENTE!";
+                        popupMsg.style.color = "red";
+                        popupMsg.style.fontWeight = "bold";
+                        popup.style.display = "block";
+                        setTimeout(() => { popup.style.display = "none"; printTerminal(); }, step.wait);
+                        i++; return;
+                    }
+
+                    // Imprimir línea de texto
+                    const line = document.createElement('div');
+                    line.className = step.c; line.innerHTML = step.t;
+                    terminal.appendChild(line);
+                    terminal.scrollTop = terminal.scrollHeight;
+                    
+                    // Pequeña vibración por cada comando crítico que entra
+                    if(step.c === "log-err") vibratePhone(50);
+
+                    i++;
+                    setTimeout(printTerminal, step.wait);
+                } else {
+                    // Finalizar y mostrar la broma
+                    setTimeout(() => {
+                        vibratePhone([100, 50, 100, 50, 100]);
+                        document.getElementById('prank-reveal').style.display = 'flex';
+                    }, 1000);
+                }
+            }
+            
+            // Retraso inicial para dar suspenso
+            setTimeout(printTerminal, 1500);
+        }
+
+        initPrank();
+    </script>
+</body>
+</html>
